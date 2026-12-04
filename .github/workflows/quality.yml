@@ -17,7 +17,6 @@ jobs:
         runs-on: ubuntu-latest
         timeout-minutes: 10
         env:
-            DJANGO_SECRET_KEY: ci-only-7Hj4mQ9vL2xR8sT5wK1pN6cB3dF0gY7uA4eZ9iO2xL5m
             DJANGO_DEBUG: "False"
             DJANGO_ALLOWED_HOSTS: juna.example
             DJANGO_CSRF_TRUSTED_ORIGINS: https://juna.example
@@ -32,6 +31,12 @@ jobs:
               with:
                   python-version-file: .python-version
                   cache: pip
+
+            - name: Generate a throwaway Django secret key for this run
+              run: |
+                  key="$(python -c 'import secrets; print(secrets.token_urlsafe(60))')"
+                  echo "::add-mask::$key"
+                  echo "DJANGO_SECRET_KEY=$key" >> "$GITHUB_ENV"
 
             - name: Set up Node.js
               uses: actions/setup-node@v4
